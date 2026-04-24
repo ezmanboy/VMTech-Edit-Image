@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-vmtech-edit-image",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "VMTech Edit Image community node for n8n with a sharp-based image pipeline and robust text rendering.",
   "main": "dist/index.js",
   "files": [

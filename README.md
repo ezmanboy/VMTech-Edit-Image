@@ -72,8 +72,16 @@ Node name in n8n: `VMTech Edit Image`
 - `sharpen`
 - `opacity`
 - явное преобразование `format`
+- отдельный `Output Binary Property Name` в `Options`
+- helper-переключатель для визуального показа области текста
 
 Это позволяет использовать ноду как более современную замену built-in `Edit Image` в сценариях, где нужно несколько последовательных преобразований в одном узле.
+
+### Новые удобства в UI
+
+- `Input Property Name` задаёт, из какого binary property брать исходное изображение
+- `Options > Output Binary Property Name` позволяет записать результат не в `data`, а в любой другой binary key, например `editedImage`
+- в операции `text` появился переключатель `Show Text Box Helper`, который рисует тонкую красную пунктирную рамку поверх изображения и визуально показывает область текста
 
 ### Установка через интерфейс n8n
 
@@ -235,8 +243,16 @@ In addition to parity with the core feature set, this node adds:
 - `sharpen`
 - `opacity`
 - explicit `format` conversion
+- a separate `Output Binary Property Name` option
+- a text area helper toggle for visual placement
 
 This makes it a more modern replacement for the built-in `Edit Image` node when you need multiple sequential transformations inside one node.
+
+### New UI Conveniences
+
+- `Input Property Name` defines which binary property contains the source image
+- `Options > Output Binary Property Name` lets you write the processed image to any binary key instead of always using `data`, for example `editedImage`
+- the `text` operation now includes a `Show Text Box Helper` toggle that draws a thin red dashed rectangle over the image to visualize the text area
 
 ### Install Through the n8n UI
 

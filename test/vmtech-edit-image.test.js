@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const sharp = require('sharp');
 
 const { getFontRegistry } = require('../src/lib/fontRegistry');
+const { resolveOutputPropertyName } = require('../src/nodes/VMTechEditImage/VMTechEditImage.node');
 const { layoutTextBlock } = require('../src/lib/textLayout');
 const { runOperationPipeline } = require('../src/lib/pipeline');
 
@@ -154,6 +155,16 @@ test('multi-step pipeline is deterministic across repeated runs', async () => {
   assert.equal(firstHash, secondHash);
 });
 
+test('output binary property override resolves correctly and rejects empty values', async () => {
+  assert.equal(resolveOutputPropertyName('data', {}), 'data');
+  assert.equal(resolveOutputPropertyName('data', { outputDataPropertyName: 'editedImage' }), 'editedImage');
+  assert.equal(resolveOutputPropertyName('data', { outputDataPropertyName: '  finalImage  ' }), 'finalImage');
+  assert.throws(
+    () => resolveOutputPropertyName('data', { outputDataPropertyName: '   ' }),
+    /Output Binary Property Name cannot be empty\./,
+  );
+});
+
 test('geometry operations cover resize, crop, rotate, shear, border and pad', async () => {
   const borderResult = await runOperationPipeline({
     baseBuffer: null,
@@ -225,6 +236,65 @@ test('geometry operations cover resize, crop, rotate, shear, border and pad', as
   assert.deepEqual({ width: cropMeta.width, height: cropMeta.height }, { width: 10, height: 8 });
   assert.deepEqual({ width: rotateMeta.width, height: rotateMeta.height }, { width: 20, height: 30 });
   assert.ok(shearMeta.width > 30 || shearMeta.height > 20);
+});
+
+test('text helper toggle draws a red dashed text box only when enabled', async () => {
+  const commonOperations = [
+    { operation: 'create', width: 80, height: 60, backgroundColor: '#ffffffff' },
+    {
+      operation: 'text',
+      text: '',
+      fontFamily: 'auto',
+      fontSize: 24,
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontColor: '#111111ff',
+      positionX: 10,
+      positionY: 10,
+      width: 40,
+      height: 20,
+      lineHeight: 1.2,
+      horizontalAlign: 'left',
+      verticalAlign: 'top',
+      autoWrap: true,
+      overflow: 'wrap',
+      backgroundColor: '#ffffff00',
+    },
+  ];
+
+  const withHelper = await runOperationPipeline({
+    baseBuffer: null,
+    operations: [
+      commonOperations[0],
+      {
+        ...commonOperations[1],
+        showTextBoxHelper: true,
+      },
+    ],
+    outputOptions: {},
+    resolveBinaryBuffer: async () => null,
+  });
+  const withoutHelper = await runOperationPipeline({
+    baseBuffer: null,
+    operations: [
+      commonOperations[0],
+      {
+        ...commonOperations[1],
+        showTextBoxHelper: false,
+      },
+    ],
+    outputOptions: {},
+    resolveBinaryBuffer: async () => null,
+  });
+
+  const helperBorderPixel = await getPixel(withHelper.buffer, 12, 10);
+  const plainBorderPixel = await getPixel(withoutHelper.buffer, 12, 10);
+  const helperInsidePixel = await getPixel(withHelper.buffer, 12, 12);
+
+  assert.ok(helperBorderPixel.r > 200, 'helper border should add red pixels');
+  assert.ok(helperBorderPixel.g < 80 && helperBorderPixel.b < 80, 'helper border should stay red');
+  assert.deepEqual(plainBorderPixel, { r: 255, g: 255, b: 255, a: 255 });
+  assert.deepEqual(helperInsidePixel, { r: 255, g: 255, b: 255, a: 255 });
 });
 
 test('draw, composite, transparent, opacity and format operations affect pixels and output format', async () => {

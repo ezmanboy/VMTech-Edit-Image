@@ -159,6 +159,18 @@ const operationFields = [
     description: 'Height used by the selected operation',
   },
   {
+    displayName: 'Show Text Box Helper',
+    name: 'showTextBoxHelper',
+    type: 'boolean',
+    default: false,
+    displayOptions: {
+      show: {
+        operation: ['text'],
+      },
+    },
+    description: 'Draw a thin red dashed rectangle over the image to visualize the text area',
+  },
+  {
     displayName: 'Primitive',
     name: 'primitive',
     type: 'options',
@@ -755,6 +767,7 @@ const singleOperationParameterMap = {
     'overflow',
     'positionX',
     'positionY',
+    'showTextBoxHelper',
     'text',
     'verticalAlign',
     'width',
@@ -799,11 +812,11 @@ class VMTechEditImage {
           ],
         },
         {
-          displayName: 'Property Name',
+          displayName: 'Input Property Name',
           name: 'dataPropertyName',
           type: 'string',
           default: 'data',
-          description: 'Binary property that contains the input image and receives the output image',
+          description: 'Binary property that contains the source image',
         },
         {
           displayName: 'Operations',
@@ -855,6 +868,14 @@ class VMTechEditImage {
             },
           },
           options: [
+            {
+              displayName: 'Output Binary Property Name',
+              name: 'outputDataPropertyName',
+              type: 'string',
+              default: '',
+              placeholder: 'editedImage',
+              description: 'Optional binary property name for the processed image. When set, the output is written to this binary key instead of the input property.',
+            },
             {
               displayName: 'File Name',
               name: 'fileName',
@@ -931,6 +952,7 @@ class VMTechEditImage {
 
         const outputOptions = this.getNodeParameter('options', itemIndex, {});
         const operations = getOperationsForItem(this, operation, itemIndex);
+        const outputPropertyName = resolveOutputPropertyName(dataPropertyName, outputOptions);
 
         if (operations.length === 0) {
           throw new Error('Add at least one image operation.');
@@ -953,7 +975,7 @@ class VMTechEditImage {
         });
 
         returnData.push(
-          await writeOutputBinary(this, item, itemIndex, dataPropertyName, rendered, {
+          await writeOutputBinary(this, item, itemIndex, outputPropertyName, rendered, {
             fileName: outputOptions.fileName,
           }),
         );
@@ -998,6 +1020,21 @@ function getOperationsForItem(context, operation, itemIndex) {
   return [operationParameters];
 }
 
+function resolveOutputPropertyName(inputPropertyName, outputOptions = {}) {
+  if (!Object.prototype.hasOwnProperty.call(outputOptions, 'outputDataPropertyName')) {
+    return inputPropertyName;
+  }
+
+  const requestedPropertyName = String(outputOptions.outputDataPropertyName ?? '').trim();
+
+  if (!requestedPropertyName) {
+    throw new Error('Output Binary Property Name cannot be empty.');
+  }
+
+  return requestedPropertyName;
+}
+
 module.exports = {
   VMTechEditImage,
+  resolveOutputPropertyName,
 };

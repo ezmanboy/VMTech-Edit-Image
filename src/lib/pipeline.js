@@ -374,6 +374,7 @@ async function applyText(state, operation) {
     horizontalAlign: operation.horizontalAlign,
     lineHeight: Number(operation.lineHeight || 1.2),
     overflow: operation.overflow,
+    showTextBoxHelper: operation.showTextBoxHelper,
     text: operation.text,
     verticalAlign: operation.verticalAlign,
     width: Number(operation.width || Math.max(1, state.metadata.width - Number(operation.positionX || 0))),

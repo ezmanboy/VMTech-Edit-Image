@@ -83,6 +83,11 @@ function buildTextSvg(layout, options) {
 
   elements.push('</g>');
   elements.push('</g>');
+
+  if (options.showTextBoxHelper) {
+    elements.push(buildTextBoxHelperRect(options));
+  }
+
   elements.push('</svg>');
 
   return elements.join('');
@@ -124,6 +129,15 @@ function calculateVerticalOffset(layout, options) {
 
 function round(value) {
   return Number.parseFloat(Number(value).toFixed(4));
+}
+
+function buildTextBoxHelperRect(options) {
+  const x = round(options.x + 0.5);
+  const y = round(options.y + 0.5);
+  const width = round(Math.max(0, options.width - 1));
+  const height = round(Math.max(0, options.height - 1));
+
+  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="none" stroke="#ff0000" stroke-width="1" stroke-dasharray="4 2" stroke-linecap="square" shape-rendering="crispEdges" vector-effect="non-scaling-stroke" />`;
 }
 
 module.exports = {
