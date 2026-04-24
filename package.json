@@ -22,6 +22,14 @@
   ],
   "author": "VMTech",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ezmanboy/VMTech-Edit-Image.git"
+  },
+  "homepage": "https://github.com/ezmanboy/VMTech-Edit-Image#readme",
+  "bugs": {
+    "url": "https://github.com/ezmanboy/VMTech-Edit-Image/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
