@@ -1,0 +1,38 @@
+{
+  "name": "n8n-nodes-vmtech-edit-image",
+  "version": "0.1.2",
+  "description": "VMTech Edit Image community node for n8n with a sharp-based image pipeline and robust text rendering.",
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "prepare": "npm run build",
+    "test": "node --test"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "image",
+    "sharp",
+    "text-layout"
+  ],
+  "author": "VMTech",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "fontkit": "^2.0.4",
+    "sharp": "^0.33.5"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "dist/nodes/VMTechEditImage/VMTechEditImage.node.js"
+    ]
+  }
+}
